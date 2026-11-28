@@ -1,5 +1,4 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
 
 
 export default class Form extends React.Component {
@@ -14,8 +13,9 @@ export default class Form extends React.Component {
   mySubmitHandler = (event) => {
     event.preventDefault();
     let mobile = this.state.mobile;
-    if (this.state.username == '') {
+    if (this.state.username === '') {
       alert("Please enter name!");
+      return;
     }
     if (!Number(mobile)) {
       alert("Your mobile must be a number");

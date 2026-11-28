@@ -1,68 +1,87 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# City Tour Booking
 
-## Available Scripts
+A small React single-page app for booking guided city tours around Finland. Pick one of six
+cities (Helsinki, Tampere, Turku, Oulu, Kuopio, Joensuu), read about it and the sights the tour
+visits, then send a booking request with your name, phone number and city.
 
-In the project directory, you can run:
+![Home page with the six cities](docs/screenshots/home.jpg)
 
-### `npm start`
+![A city page with the places included in the tour](docs/screenshots/city.jpg)
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Tech stack
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+- [React 16](https://react.dev/) bootstrapped with Create React App (`react-scripts` 3.4)
+- [React Router 5](https://v5.reactrouter.com/) for the city pages (`/helsinki`, `/tampere`, ...) and `/book`
+- [Firebase Hosting](https://firebase.google.com/docs/hosting) for deployment (`firebase.json`)
 
-### `npm test`
+## Project structure
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+public/            index.html and the city photos (helsinki.jpg, tampere.jpg, ...)
+src/
+├── App.js         Routes and page footer
+├── index.js       Mounts the app inside a BrowserRouter
+└── components/
+    ├── home.js    City picker
+    ├── helsinki.js, tampere.js, turku.js, oulu.js, kuopio.js, joensuu.js
+    │              One page per city: photo, description, places on the tour
+    ├── book.js    Booking page
+    └── form.js    Booking form with simple validation
+```
 
-### `npm run build`
+## Running locally
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+You need [Node.js](https://nodejs.org/) and npm.
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+```bash
+git clone https://github.com/mhkbgd/citytour.git
+cd citytour
+npm install
+npm start
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The app opens at <http://localhost:3000>.
 
-### `npm run eject`
+### Node version
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+This project uses `react-scripts` 3.4, which was made for Node 12 to 16. The easiest option is
+Node 16 (there is an `.nvmrc`, so `nvm use` picks it up).
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+On Node 17 or newer, `npm start` and `npm run build` stop with
+`error:0308010C:digital envelope routines::unsupported`. Tell Node to allow the older
+OpenSSL algorithms and it works:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+```bash
+# macOS / Linux
+NODE_OPTIONS=--openssl-legacy-provider npm start
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+# Windows (PowerShell)
+$env:NODE_OPTIONS="--openssl-legacy-provider"; npm start
+```
 
-## Learn More
+## Available scripts
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs the dev server with hot reload on port 3000 |
+| `npm run build` | Makes an optimized production build in `build/` |
+| `npm test` | Runs the tests in watch mode |
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Deploying
 
-### Code Splitting
+The app is set up for Firebase Hosting. All routes are rewritten to `index.html`, so the city
+pages work on refresh.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
+```bash
+npm run build
+npx firebase-tools login
+npx firebase-tools deploy --only hosting
+```
 
-### Analyzing the Bundle Size
+`.firebaserc` points to the Firebase project `citytour-mhkbgd`. To deploy to your own project,
+run `npx firebase-tools use --add`.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
+## Notes
 
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+The booking form checks the input and shows a confirmation, but it doesn't store or send the
+booking anywhere. It's a front-end demo.
